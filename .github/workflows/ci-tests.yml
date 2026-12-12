@@ -54,6 +54,13 @@ jobs:
       - name: Test and check the coverage floor
         run: npm run test:coverage
 
+      # `npm run test:coverage` runs vitest, which does not typecheck and does not
+      # bundle. The image is built by the Dockerfile with `tsc -b && vite build`, so a
+      # dependency bump (typescript 6, antd 6) could be green here and only fail at
+      # release time — the first moment `tsc` sees it. Build on every pull request.
+      - name: Typecheck and build
+        run: npm run build
+
       - name: Write the badge data
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         continue-on-error: true
